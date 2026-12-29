@@ -472,18 +472,15 @@ async function addCustomer() {
 // LOAD CUSTOMER LIST
 // ==================================
 
+
 async function loadCustomers() {
-
   const list = document.getElementById("customerList");
-
   list.textContent = "Loading...";
 
-  const { data, error } = await db
+  const { data: customers, error } = await db
     .from("customer")
     .select("id, name, phone, stamps, created_at")
-    .order("created_at", {
-      ascending: false
-    })
+    .order("created_at", { ascending: false })
     .limit(200);
 
   if (error) {
@@ -491,15 +488,41 @@ async function loadCustomers() {
     return;
   }
 
-  if (!data || data.length === 0) {
-    list.innerHTML =
-      '<div class="empty">Belum ada customer.</div>';
+  if (!customers || customers.length === 0) {
+    list.textContent = "Belum ada customer.";
+    return;
+  }
+
+  const { data: history, error: historyError } = await db
+    .from("stamp_history")
+    .select("customer_id, action, created_at")
+    .order("created_at", { ascending: false });
+
+  if (historyError) {
+    list.textContent = "History Error: " + historyError.message;
     return;
   }
 
   list.innerHTML = "";
 
-  data.forEach(customer => {
+  customers.forEach(customer => {
+    const records = history.filter(
+      item => item.customer_id === customer.id
+    );
+
+    const redeemed = records.filter(
+      item => item.action === "redeemed"
+    );
+
+    const totalRedeem = redeemed.length;
+
+    const lastRedeem = redeemed.length
+      ? new Date(redeemed[0].created_at).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        })
+      : "Belum pernah";
 
     const item = document.createElement("div");
     item.className = "customer";
@@ -514,61 +537,84 @@ async function loadCustomers() {
 
     const count = document.createElement("div");
     count.className = "count";
-    count.textContent =
-      customer.stamps + " / 8 STAMPS";
+    count.textContent = customer.stamps + " / 8 STAMPS";
 
     const stamps = document.createElement("div");
     stamps.className = "stamps";
 
     for (let i = 0; i < 8; i++) {
-
       const stamp = document.createElement("div");
-
-      stamp.className =
-        "stamp" +
+      stamp.className = "stamp" +
         (i < customer.stamps ? " earned" : "");
-
-      stamp.textContent =
-        i < customer.stamps ? "☁️" : "☕";
-
+      stamp.textContent = i < customer.stamps ? "☁️" : "☕";
       stamps.appendChild(stamp);
     }
+
+    const redeemInfo = document.createElement("div");
+    redeemInfo.className = "count";
+    redeemInfo.textContent =
+      "Total Redeem: " + totalRedeem +
+      " kali | Last Redeem: " + lastRedeem;
 
     const actions = document.createElement("div");
     actions.className = "actions";
 
     const addButton = document.createElement("button");
-
     addButton.textContent = "+1 STAMP";
     addButton.disabled = customer.stamps >= 8;
-
-    addButton.onclick = () => {
-      addStamp(customer.id);
-    };
+    addButton.onclick = () => addStamp(customer.id);
 
     const redeemButton = document.createElement("button");
-
     redeemButton.textContent = "REDEEM";
     redeemButton.className = "secondary";
-
     redeemButton.disabled = customer.stamps !== 8;
+    redeemButton.onclick = () => redeemReward(customer.id);
 
-    redeemButton.onclick = () => {
-      redeemReward(customer.id);
+    const historyButton = document.createElement("button");
+    historyButton.textContent = "HISTORY";
+    historyButton.className = "secondary";
+
+    const historyContent = document.createElement("div");
+    historyContent.className = "hidden";
+    historyContent.style.marginTop = "12px";
+
+    historyButton.onclick = () => {
+      historyContent.classList.toggle("hidden");
     };
 
-    actions.append(addButton, redeemButton);
+    if (records.length === 0) {
+      historyContent.textContent = "Belum ada riwayat.";
+    } else {
+      records.forEach(record => {
+        const row = document.createElement("div");
+        row.className = "count";
+        const actionText = record.action === "earned"
+          ? "☕ Stamp diperoleh"
+          : record.action === "redeemed"
+            ? "🎁 Free drink diredeem"
+            : record.action;
+
+        row.textContent =
+          actionText + " — " +
+          new Date(record.created_at).toLocaleString("id-ID");
+
+        historyContent.appendChild(row);
+      });
+    }
+
+    actions.append(addButton, redeemButton, historyButton);
 
     item.append(
       name,
       phone,
       count,
       stamps,
-      actions
+      redeemInfo,
+      actions,
+      historyContent
     );
 
     list.appendChild(item);
-
   });
 }
 
