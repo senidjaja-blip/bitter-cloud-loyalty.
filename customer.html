@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitter Cloud - My Loyalty Card</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4eee7;
+  color: #49352c;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+}
+
+.card {
+  background: #fffdf9;
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 8px 30px #49352c15;
+}
+
+.brand {
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 4px;
+  font-weight: bold;
+}
+
+.cloud {
+  text-align: center;
+  font-size: 42px;
+  margin: 15px 0;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+  margin: 8px 0;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #927b6d;
+  margin-bottom: 25px;
+}
+
+.customer-name {
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.progress {
+  text-align: center;
+  color: #927b6d;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stamp {
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f2eae1;
+  border: 1px solid #dfd0c2;
+  border-radius: 14px;
+  font-size: 25px;
+}
+
+.stamp.earned {
+  background: #654735;
+  border-color: #654735;
+}
+
+.reward {
+  background: #f4eee7;
+  border-radius: 13px;
+  text-align: center;
+  padding: 15px;
+  margin-top: 22px;
+}
+
+.reward strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.reward p {
+  font-size: 12px;
+  color: #927b6d;
+  margin: 0;
+}
+
+.history {
+  margin-top: 25px;
+}
+
+.history h3 {
+  font-size: 15px;
+}
+
+.history-item {
+  font-size: 12px;
+  color: #806b5c;
+  padding: 9px 0;
+  border-bottom: 1px solid #eee5dc;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #a18d7d;
+  margin-top: 22px;
+}
+
+#error {
+  text-align: center;
+  color: #a34b3b;
+  padding: 30px 10px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="loading" class="card">
+    <div class="cloud">☁️</div>
+    <p style="text-align:center">Loading your loyalty card...</p>
+  </div>
+
+  <div id="error" class="card hidden"></div>
+
+  <div id="loyaltyCard" class="card hidden">
+
+    <div class="brand">BITTER CLOUD</div>
+
+    <div class="cloud">☁️</div>
+
+    <h1>My Loyalty Card</h1>
+
+    <div class="subtitle">
+      A little happiness in every sip.
+    </div>
+
+    <div id="customerName" class="customer-name"></div>
+
+    <div id="progress" class="progress"></div>
+
+    <div id="stamps" class="stamps"></div>
+
+    <div class="reward">
+      <strong>☁️ Your Little Reward</strong>
+      <p>Collect 8 stamps and get 1 FREE DRINK!</p>
+    </div>
+
+    <div class="history">
+      <h3>🎁 Reward History</h3>
+      <div id="history"></div>
+    </div>
+
+    <div class="footer">
+      THANK YOU FOR BEING PART OF BITTER CLOUD 🤎
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+// SUPABASE CONFIGURATION
+
+const SUPABASE_URL =
+"https://whdisivuwosaeachubel.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_CYsBvSZ5EX3FoJGgpTqaZg_PUZcL4E0";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+// LOAD CUSTOMER CARD
+
+async function loadCard() {
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const token = params.get("card");
+
+  if (!token) {
+    showError("Link kartu tidak valid.");
+    return;
+  }
+
+  const validUUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (!validUUID.test(token)) {
+    showError("Token kartu tidak valid.");
+    return;
+  }
+
+  const { data, error } = await db.rpc(
+    "get_customer_card",
+    {
+      p_token: token
+    }
+  );
+
+  if (error) {
+    showError("Gagal memuat kartu. Silakan coba lagi.");
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    showError("Kartu customer tidak ditemukan.");
+    return;
+  }
+
+  const customer = data[0];
+
+  document.getElementById("customerName")
+    .textContent = customer.customer_name;
+
+  document.getElementById("progress")
+    .textContent =
+      customer.stamps + " / 8 STAMPS COLLECTED";
+
+  const stamps = document.getElementById("stamps");
+
+  stamps.innerHTML = "";
+
+  for (let i = 0; i < 8; i++) {
+
+    const stamp = document.createElement("div");
+
+    stamp.className =
+      "stamp" +
+      (i < customer.stamps ? " earned" : "");
+
+    stamp.textContent =
+      i < customer.stamps ? "☁️" : "☕";
+
+    stamps.appendChild(stamp);
+  }
+
+  const history = document.getElementById("history");
+
+  if (Number(customer.total_redeem) === 0) {
+
+    history.textContent =
+      "Belum ada reward yang ditukar.";
+
+  } else {
+
+    const lastRedeem = new Date(
+      customer.last_redeem
+    ).toLocaleString("id-ID", {
+      dateStyle: "long",
+      timeStyle: "short"
+    });
+
+    history.textContent =
+      "Total free drink: " +
+      customer.total_redeem +
+      " kali. Terakhir redeem: " +
+      lastRedeem;
+  }
+
+  document.getElementById("loading")
+    .classList.add("hidden");
+
+  document.getElementById("loyaltyCard")
+    .classList.remove("hidden");
+}
+
+
+function showError(text) {
+
+  document.getElementById("loading")
+    .classList.add("hidden");
+
+  const error = document.getElementById("error");
+
+  error.textContent = text;
+
+  error.classList.remove("hidden");
+}
+
+
+loadCard();
+
+</script>
+
+</body>
+</html>
