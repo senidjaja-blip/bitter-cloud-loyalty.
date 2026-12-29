@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitter Cloud - Loyalty Card</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 22px 14px;
+  background: #eee5d8;
+  color: #49301e;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  max-width: 480px;
+  margin: auto;
+  padding: 25px 18px;
+  background: #fff8ed;
+  border: 1px solid #c9a77c;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #65452a20;
+}
+
+.brand {
+  text-align: center;
+  border-bottom: 1px solid #c7a477;
+  padding-bottom: 18px;
+}
+
+.brand h1 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  margin: 0;
+}
+
+.brand h1 span {
+  display: block;
+  color: #b88b50;
+  font-style: italic;
+}
+
+.brand h2 {
+  font-size: 17px;
+  letter-spacing: 5px;
+  margin-top: 20px;
+}
+
+.brand p {
+  font-style: italic;
+  color: #98734d;
+}
+
+h3 {
+  text-align: center;
+  margin: 22px 0 16px;
+  font-size: 17px;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px 8px;
+}
+
+.stamp {
+  aspect-ratio: 1;
+  border: 2px solid #ae895b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 31px;
+  color: #bd9a70;
+  background: #fffaf2;
+}
+
+.stamp small {
+  position: absolute;
+  top: -8px;
+  background: #966a3d;
+  color: white;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 25px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.stamp.active {
+  background: #a77a4e;
+  color: white;
+  border-color: #80532e;
+}
+
+.reward {
+  background: #70482b;
+  color: #fff5e7;
+  text-align: center;
+  border-radius: 20px;
+  padding: 18px;
+  margin-top: 24px;
+}
+
+.reward strong {
+  font-size: 26px;
+  font-style: italic;
+}
+
+.reward p {
+  margin-bottom: 0;
+}
+
+.progress {
+  text-align: center;
+  margin-top: 22px;
+  color: #896a49;
+}
+
+.footer {
+  border-top: 1px solid #c7a477;
+  margin-top: 22px;
+  padding-top: 17px;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: #a17a50;
+}
+
+</style>
+</head>
+
+<body>
+<div class="card">
+
+  <div class="brand">
+    <h1>Bitter <span>Cloud ☁</span></h1>
+    <h2>LOYALTY CARD</h2>
+    <p>Sip more, get more happiness!</p>
+  </div>
+
+  <h3>YOUR COFFEE STAMPS</h3>
+
+  <div class="stamps" id="stamps"></div>
+
+  <div class="progress">
+    <h3 id="count">0 / 8 STAMPS</h3>
+    <p>Collect 8 stamps, enjoy a free drink!</p>
+  </div>
+
+  <div class="reward">
+    <strong>FREE DRINK!</strong>
+    <p>On your 8th transaction ☁</p>
+  </div>
+
+  <div class="footer">
+    A little happiness in every sip.
+    <br><br>
+    BITTER CLOUD COFFEE
+  </div>
+
+</div>
+
+<script>
+let stamps = 0;
+
+function render() {
+  const container = document.getElementById("stamps");
+  container.innerHTML = "";
+
+  for (let i = 1; i <= 8; i++) {
+    const item = document.createElement("div");
+    item.className = "stamp" + (i <= stamps ? " active" : "");
+
+    item.innerHTML = `
+      <small>${i}</small>
+      ${i <= stamps ? "☁" : (i === 8 ? "🎁" : "☕")}
+    `;
+
+    container.appendChild(item);
+  }
+
+  document.getElementById("count").innerText =
+    stamps + " / 8 STAMPS";
+}
+
+render();
+</script>
+</body>
+</html>
