@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bitter Cloud - Loyalty Card</title>
+<title>Bitter Cloud - Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * { box-sizing: border-box; }
 
@@ -15,182 +19,525 @@ body {
   font-family: Arial, sans-serif;
 }
 
-.card {
-  max-width: 480px;
+.container {
+  max-width: 600px;
   margin: auto;
-  padding: 25px 18px;
+}
+
+.card {
   background: #fff8ed;
   border: 1px solid #c9a77c;
-  border-radius: 22px;
-  box-shadow: 0 8px 25px #65452a20;
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 25px #65452a15;
 }
 
-.brand {
+header {
   text-align: center;
-  border-bottom: 1px solid #c7a477;
-  padding-bottom: 18px;
+  margin-bottom: 22px;
 }
 
-.brand h1 {
+header h1 {
   font-family: Georgia, serif;
-  font-size: 38px;
+  font-size: 36px;
   margin: 0;
 }
 
-.brand h1 span {
-  display: block;
+header span {
   color: #b88b50;
   font-style: italic;
 }
 
-.brand h2 {
-  font-size: 17px;
-  letter-spacing: 5px;
-  margin-top: 20px;
-}
-
-.brand p {
-  font-style: italic;
+header p {
   color: #98734d;
+  font-style: italic;
 }
 
-h3 {
-  text-align: center;
-  margin: 22px 0 16px;
-  font-size: 17px;
+h2 {
+  font-size: 18px;
+  margin-top: 0;
 }
 
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 13px 8px;
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #c9a77c;
+  border-radius: 10px;
+  background: #fffdf8;
+  font-size: 15px;
 }
 
-.stamp {
-  aspect-ratio: 1;
-  border: 2px solid #ae895b;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  font-size: 31px;
-  color: #bd9a70;
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #70482b;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #b88b50;
+}
+
+.danger {
+  background: #8a4938;
+}
+
+.full {
+  width: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #80532e;
+  overflow-wrap: anywhere;
+}
+
+.customer {
+  border: 1px solid #ddc8aa;
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 12px;
   background: #fffaf2;
 }
 
-.stamp small {
-  position: absolute;
-  top: -8px;
-  background: #966a3d;
-  color: white;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  text-align: center;
-  line-height: 25px;
+.customer-name {
   font-weight: bold;
+  font-size: 17px;
+}
+
+.phone {
+  color: #98734d;
   font-size: 13px;
+  margin-top: 5px;
+}
+
+.stamp-count {
+  margin: 12px 0;
+  font-weight: bold;
+  color: #80532e;
+}
+
+.stamps {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.stamp {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid #ae895b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ae895b;
+  font-size: 14px;
 }
 
 .stamp.active {
   background: #a77a4e;
   color: white;
-  border-color: #80532e;
 }
 
-.reward {
-  background: #70482b;
-  color: #fff5e7;
-  text-align: center;
-  border-radius: 20px;
-  padding: 18px;
-  margin-top: 24px;
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.reward strong {
-  font-size: 26px;
-  font-style: italic;
+.actions button {
+  flex: 1;
+  min-width: 110px;
 }
 
-.reward p {
-  margin-bottom: 0;
+.note {
+  font-size: 12px;
+  color: #98734d;
+  line-height: 1.5;
 }
 
-.progress {
-  text-align: center;
-  margin-top: 22px;
-  color: #896a49;
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
-
-.footer {
-  border-top: 1px solid #c7a477;
-  margin-top: 22px;
-  padding-top: 17px;
-  text-align: center;
-  font-family: Georgia, serif;
-  font-style: italic;
-  color: #a17a50;
-}
-
 </style>
 </head>
 
 <body>
-<div class="card">
+<div class="container">
 
-  <div class="brand">
-    <h1>Bitter <span>Cloud ☁</span></h1>
-    <h2>LOYALTY CARD</h2>
-    <p>Sip more, get more happiness!</p>
-  </div>
+<header>
+  <h1>Bitter <span>Cloud ☁</span></h1>
+  <p>Admin Loyalty Dashboard</p>
+</header>
 
-  <h3>YOUR COFFEE STAMPS</h3>
+<!-- LOGIN -->
+<section class="card" id="loginSection">
+  <h2>Admin Login</h2>
 
-  <div class="stamps" id="stamps"></div>
+  <form id="loginForm">
+    <input id="email" type="email"
+      placeholder="Admin email" required>
 
-  <div class="progress">
-    <h3 id="count">0 / 8 STAMPS</h3>
-    <p>Collect 8 stamps, enjoy a free drink!</p>
-  </div>
+    <input id="password" type="password"
+      placeholder="Password" required>
 
-  <div class="reward">
-    <strong>FREE DRINK!</strong>
-    <p>On your 8th transaction ☁</p>
-  </div>
+    <button class="full" type="submit">LOGIN</button>
+  </form>
 
-  <div class="footer">
-    A little happiness in every sip.
-    <br><br>
-    BITTER CLOUD COFFEE
-  </div>
+  <div class="status" id="loginStatus"></div>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dashboard" class="hidden">
+
+  <section class="card">
+    <div class="topbar">
+      <h2>Dashboard</h2>
+      <button class="danger" id="logoutBtn">Logout</button>
+    </div>
+    <p class="note">Kelola pelanggan dan loyalty stamp Bitter Cloud.</p>
+  </section>
+
+  <section class="card">
+    <h2>Tambah Pelanggan</h2>
+
+    <form id="customerForm">
+      <input id="customerName" type="text"
+        placeholder="Nama pelanggan" required>
+
+      <input id="customerPhone" type="tel"
+        placeholder="Nomor WhatsApp" required>
+
+      <button class="full" type="submit">
+        + TAMBAH PELANGGAN
+      </button>
+    </form>
+
+    <div class="status" id="customerStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>Daftar Pelanggan</h2>
+
+    <input id="search" type="search"
+      placeholder="Cari nama atau nomor WhatsApp...">
+
+    <div id="customerList">Memuat pelanggan...</div>
+
+    <button class="secondary full" id="refreshBtn">
+      REFRESH DATA
+    </button>
+  </section>
+
+</main>
 
 </div>
 
 <script>
-let stamps = 0;
+// =====================================
+// SUPABASE CONNECTION
+// =====================================
 
-function render() {
-  const container = document.getElementById("stamps");
-  container.innerHTML = "";
+const SUPABASE_URL =
+  "https://whdisivuwosaeachubel.supabase.co";
 
-  for (let i = 1; i <= 8; i++) {
-    const item = document.createElement("div");
-    item.className = "stamp" + (i <= stamps ? " active" : "");
+const SUPABASE_KEY =
+  "sb_publishable_CYsBvSZ5EX3FoJGgpTqaZg_PUZcL4E0";
 
-    item.innerHTML = `
-      <small>${i}</small>
-      ${i <= stamps ? "☁" : (i === 8 ? "🎁" : "☕")}
-    `;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    container.appendChild(item);
+// =====================================
+// ELEMENTS
+// =====================================
+
+const loginSection = document.getElementById("loginSection");
+const dashboard = document.getElementById("dashboard");
+const loginStatus = document.getElementById("loginStatus");
+const customerStatus = document.getElementById("customerStatus");
+const customerList = document.getElementById("customerList");
+
+let customers = [];
+
+// =====================================
+// LOGIN
+// =====================================
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  loginStatus.textContent = "Sedang login...";
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    loginStatus.textContent = "Login gagal: " + error.message;
+    return;
   }
 
-  document.getElementById("count").innerText =
-    stamps + " / 8 STAMPS";
+  await checkAdmin();
+});
+
+// =====================================
+// CHECK ADMIN
+// =====================================
+
+async function checkAdmin() {
+  const { data: sessionData } = await db.auth.getSession();
+
+  if (!sessionData.session) {
+    showLogin();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", sessionData.session.user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await db.auth.signOut();
+    showLogin();
+    loginStatus.textContent =
+      "Akun ini tidak memiliki akses admin.";
+    return;
+  }
+
+  loginSection.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  await loadCustomers();
 }
 
-render();
+function showLogin() {
+  dashboard.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+}
+
+// =====================================
+// LOGOUT
+// =====================================
+
+document.getElementById("logoutBtn")
+.addEventListener("click", async function() {
+  await db.auth.signOut();
+  customers = [];
+  showLogin();
+});
+
+// =====================================
+// ADD CUSTOMER
+// =====================================
+
+document.getElementById("customerForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+
+  customerStatus.textContent = "Menyimpan pelanggan...";
+
+  const { data, error } = await db.rpc("admin_add_customer", {
+    p_name: name,
+    p_phone: phone
+  });
+
+  if (error) {
+    customerStatus.textContent = "Gagal: " + error.message;
+    return;
+  }
+
+  customerStatus.textContent = "Pelanggan berhasil ditambahkan!";
+
+  document.getElementById("customerName").value = "";
+  document.getElementById("customerPhone").value = "";
+
+  await loadCustomers();
+});
+
+// =====================================
+// LOAD CUSTOMERS
+// =====================================
+
+async function loadCustomers() {
+  customerList.textContent = "Memuat data...";
+
+  const { data, error } = await db
+    .from("customers")
+    .select("id, name, phone, stamps, created_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  if (error) {
+    customerList.textContent = "Gagal memuat: " + error.message;
+    return;
+  }
+
+  customers = data || [];
+  renderCustomers();
+}
+
+// =====================================
+// RENDER CUSTOMERS
+// =====================================
+
+function renderCustomers() {
+  const keyword = document.getElementById("search")
+    .value.trim().toLowerCase();
+
+  const filtered = customers.filter(c =>
+    c.name.toLowerCase().includes(keyword) ||
+    c.phone.toLowerCase().includes(keyword)
+  );
+
+  customerList.replaceChildren();
+
+  if (!filtered.length) {
+    customerList.textContent = "Belum ada pelanggan ditemukan.";
+    return;
+  }
+
+  filtered.forEach(customer => {
+    const card = document.createElement("div");
+    card.className = "customer";
+
+    const name = document.createElement("div");
+    name.className = "customer-name";
+    name.textContent = customer.name;
+
+    const phone = document.createElement("div");
+    phone.className = "phone";
+    phone.textContent = customer.phone;
+
+    const count = document.createElement("div");
+    count.className = "stamp-count";
+    count.textContent = customer.stamps + " / 8 STAMPS";
+
+    const stamps = document.createElement("div");
+    stamps.className = "stamps";
+
+    for (let i = 1; i <= 8; i++) {
+      const stamp = document.createElement("div");
+      stamp.className = "stamp" +
+        (i <= customer.stamps ? " active" : "");
+      stamp.textContent = i <= customer.stamps ? "☁" : "☕";
+      stamps.appendChild(stamp);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const addButton = document.createElement("button");
+    addButton.textContent = "+ 1 STAMP";
+    addButton.disabled = customer.stamps >= 8;
+    addButton.addEventListener("click", () =>
+      addStamp(customer.id)
+    );
+
+    const redeemButton = document.createElement("button");
+    redeemButton.textContent = "REDEEM";
+    redeemButton.className = "secondary";
+    redeemButton.disabled = customer.stamps !== 8;
+    redeemButton.addEventListener("click", () =>
+      redeemReward(customer.id)
+    );
+
+    actions.append(addButton, redeemButton);
+
+    card.append(name, phone, count, stamps, actions);
+    customerList.appendChild(card);
+  });
+}
+
+// =====================================
+// ADD STAMP
+// =====================================
+
+async function addStamp(customerId) {
+  if (!confirm("Tambahkan 1 stamp untuk pelanggan ini?")) return;
+
+  const { error } = await db.rpc("admin_add_stamp", {
+    p_customer_id: customerId
+  });
+
+  if (error) {
+    alert("Gagal menambah stamp: " + error.message);
+    return;
+  }
+
+  alert("1 stamp berhasil ditambahkan! ☁");
+  await loadCustomers();
+}
+
+// =====================================
+// REDEEM REWARD
+// =====================================
+
+async function redeemReward(customerId) {
+  if (!confirm("Tukarkan 8 stamp dengan 1 free drink?")) return;
+
+  const { error } = await db.rpc("admin_redeem_reward", {
+    p_customer_id: customerId
+  });
+
+  if (error) {
+    alert("Gagal redeem: " + error.message);
+    return;
+  }
+
+  alert("Free drink berhasil ditukarkan! ☕");
+  await loadCustomers();
+}
+
+// =====================================
+// SEARCH & REFRESH
+// =====================================
+
+document.getElementById("search")
+.addEventListener("input", renderCustomers);
+
+document.getElementById("refreshBtn")
+.addEventListener("click", loadCustomers);
+
+// =====================================
+// INITIAL SESSION CHECK
+// =====================================
+
+checkAdmin();
+
 </script>
 </body>
 </html>
