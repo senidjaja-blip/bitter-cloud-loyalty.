@@ -3,207 +3,293 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bitter Cloud - Loyalty Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitter Cloud | Loyalty Card</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+
+:root {
+  --cream: #f5eee3;
+  --paper: #fffaf2;
+  --brown: #49352c;
+  --caramel: #b8875b;
+  --muted: #a89581;
+  --line: #e9ddce;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 25px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f6f0e8;
-  color: #49352c;
-  font-family: Arial, sans-serif;
+  padding: 28px 16px;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: Georgia, 'Times New Roman', serif;
 }
 
-.container {
-  width: 100%;
+.wrapper {
   max-width: 420px;
+  margin: auto;
 }
 
 .card {
-  background: #fffdf9;
-  border-radius: 22px;
-  padding: 28px 22px;
-  box-shadow: 0 8px 30px #49352c15;
+  background: var(--paper);
+  border: 1px solid #e9ddce;
+  border-radius: 8px;
+  padding: 30px 25px 25px;
+  box-shadow: 0 12px 35px #49352c12;
 }
 
 .brand {
   text-align: center;
-  margin-bottom: 28px;
+  padding-bottom: 22px;
+}
+
+.brand-mark {
+  font-size: 12px;
+  letter-spacing: 5px;
+  color: var(--caramel);
+  margin-bottom: 12px;
 }
 
 .brand h1 {
+  font-size: 29px;
+  letter-spacing: 3px;
   margin: 0;
-  font-size: 27px;
-  letter-spacing: 1px;
+  font-weight: 500;
 }
 
 .brand p {
-  margin: 8px 0 0;
-  color: #a38b77;
-  font-size: 12px;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
   letter-spacing: 2px;
+  color: var(--muted);
+  margin: 10px 0 0;
 }
 
-.customer {
+.divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.intro {
   text-align: center;
-  padding: 20px 0;
-  border-top: 1px solid #eee4d9;
-  border-bottom: 1px solid #eee4d9;
+  padding: 23px 0 19px;
 }
 
-.customer h2 {
-  margin: 8px 0;
-  font-size: 23px;
+.small-label {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
 }
 
-.muted {
-  color: #a38b77;
-  font-size: 13px;
+.intro h2 {
+  font-size: 25px;
+  font-weight: 500;
+  margin: 9px 0;
+}
+
+.intro p {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
 }
 
 .progress {
   text-align: center;
-  margin: 25px 0;
+  padding: 20px 0 12px;
 }
 
 .progress h3 {
-  font-size: 16px;
-  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.progress p {
+  font-family: Arial, sans-serif;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
 }
 
 .stamp-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin: 22px 0;
+  gap: 17px 12px;
+  padding: 22px 5px 25px;
 }
 
 .stamp {
+  width: 100%;
   aspect-ratio: 1;
+  border: 1px solid #dfd0bd;
   border-radius: 50%;
-  background: #f3ece3;
-  border: 1px dashed #cdbba8;
+  background: #f7f1e8;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 27px;
+}
+
+.stamp svg {
+  width: 48px;
+  height: 48px;
 }
 
 .stamp.filled {
-  background: #49352c;
-  border: 1px solid #49352c;
+  background: #eee0cc;
+  border-color: #c59a70;
 }
 
 .reward {
-  background: #f6f0e8;
-  border-radius: 13px;
-  padding: 16px;
+  background: #efe3d3;
+  border-radius: 5px;
+  padding: 17px 12px;
   text-align: center;
-  margin-top: 20px;
 }
 
-.reward strong {
-  display: block;
-  margin-bottom: 6px;
+.reward h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 7px;
+}
+
+.reward p {
+  font-family: Arial, sans-serif;
+  color: #88715d;
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.reward.complete {
+  background: #49352c;
+  color: #fffaf2;
+}
+
+.reward.complete p {
+  color: #e8d4bd;
 }
 
 .stats {
   display: flex;
   justify-content: space-around;
   text-align: center;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid #eee4d9;
+  padding: 22px 0 17px;
 }
 
 .stat strong {
   display: block;
   font-size: 20px;
+  font-weight: 500;
   margin-bottom: 5px;
+}
+
+.stat span {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .footer {
   text-align: center;
-  margin-top: 22px;
-  color: #a38b77;
-  font-size: 12px;
+  padding-top: 20px;
+}
+
+.footer p {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--caramel);
+  margin: 0 0 8px;
+}
+
+.footer small {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
 }
 
 #status {
   text-align: center;
-  padding: 35px 10px;
-  color: #927d6d;
+  padding: 45px 10px;
+  font-family: Arial, sans-serif;
+  color: var(--muted);
+  font-size: 13px;
 }
 
+@media(max-width: 350px) {
+  .card { padding: 25px 17px; }
+  .stamp-grid { gap: 12px 8px; }
+  .stamp svg { width: 40px; height: 40px; }
+}
 </style>
 </head>
 
 <body>
-<div class="container">
-
+<div class="wrapper">
   <div class="card">
 
-    <div class="brand">
-      <h1>☁️ BITTER CLOUD</h1>
-      <p>YOUR LITTLE LOYALTY CARD</p>
-    </div>
+    <header class="brand">
+      <div class="brand-mark">☁</div>
+      <h1>BITTER CLOUD</h1>
+      <p>COFFEE • LOYALTY CARD</p>
+    </header>
 
-    <div id="status">Loading your loyalty card...</div>
+    <div class="divider"></div>
 
-    <div id="content" style="display:none">
+    <div id="status">Loading your little happiness...</div>
 
-      <div class="customer">
-        <div class="muted">THIS CARD BELONGS TO</div>
+    <main id="content" style="display:none">
+
+      <section class="intro">
+        <div class="small-label">THIS CARD BELONGS TO</div>
         <h2 id="customerName">Customer</h2>
-        <div class="muted">A little happiness in every sip.</div>
-      </div>
+        <p>A little happiness in every sip.</p>
+      </section>
 
-      <div class="progress">
+      <div class="divider"></div>
+
+      <section class="progress">
         <h3>Your Coffee Journey</h3>
-        <div class="muted">
-          <span id="stampCount">0</span> of 8 stamps collected
-        </div>
+        <p><strong id="stampCount">0</strong> / 8 STAMPS COLLECTED</p>
+      </section>
 
-        <div class="stamp-grid" id="stampGrid"></div>
-      </div>
+      <div class="stamp-grid" id="stampGrid"></div>
 
-      <div class="reward">
-        <strong>🎁 YOUR REWARD</strong>
-        <div class="muted">
-          Collect 8 stamps and enjoy 1 FREE DRINK!
-        </div>
-      </div>
+      <section class="reward" id="reward">
+        <h3 id="rewardTitle">A Little Treat Awaits!</h3>
+        <p id="rewardText">
+          Collect 8 stamps and enjoy 1 FREE DRINK from us.
+        </p>
+      </section>
 
-      <div class="stats">
+      <section class="stats">
         <div class="stat">
           <strong id="totalRedeem">0</strong>
-          <div class="muted">Rewards claimed</div>
+          <span>Rewards Claimed</span>
         </div>
-
         <div class="stat">
           <strong id="lastRedeem">-</strong>
-          <div class="muted">Last redemption</div>
+          <span>Last Redeemed</span>
         </div>
-      </div>
+      </section>
 
-    </div>
+    </main>
+
+    <div class="divider"></div>
+
+    <footer class="footer">
+      <p>A little happiness in every sip.</p>
+      <small>THANK YOU FOR CHOOSING BITTER CLOUD</small>
+    </footer>
 
   </div>
-
-  <div class="footer">
-    Thank you for being part of Bitter Cloud ☁️
-  </div>
-
 </div>
 
 <script>
@@ -215,12 +301,48 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// Empty stamp: coffee cup
+function cupIcon() {
+  return `
+  <svg viewBox="0 0 64 64" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M13 24H43V43C43 49 38 53 32 53H24C18 53 13 49 13 43V24Z"
+      fill="#C5A17E"/>
+    <path d="M43 29H49C57 29 56 42 43 42"
+      stroke="#9C7656" stroke-width="4" stroke-linecap="round"/>
+    <path d="M18 17C15 13 21 11 18 7"
+      stroke="#B8875B" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M29 17C26 13 32 11 29 7"
+      stroke="#B8875B" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M11 56H49"
+      stroke="#9C7656" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// Earned stamp: cloud
+function cloudIcon() {
+  return `
+  <svg viewBox="0 0 64 64" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 46H47C54 46 58 41 58 34
+      C58 27 52 22 45 22
+      C43 12 35 8 27 11
+      C20 13 17 19 17 25
+      C8 25 4 31 4 37
+      C4 43 9 46 18 46Z"
+      fill="#9B6F4E"/>
+    <path d="M17 51H45"
+      stroke="#C49A71" stroke-width="2.5"
+      stroke-linecap="round"/>
+  </svg>`;
+}
+
 async function loadCard() {
   const status = document.getElementById("status");
-  const content = document.getElementById("content");
 
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get("card");
+  const token = new URLSearchParams(
+    window.location.search
+  ).get("card");
 
   if (!token) {
     status.textContent = "Invalid loyalty card link.";
@@ -232,8 +354,8 @@ async function loadCard() {
   });
 
   if (error) {
-    status.textContent = "Unable to load card. Please try again.";
     console.error(error);
+    status.textContent = "Unable to load your card. Please try again.";
     return;
   }
 
@@ -271,17 +393,24 @@ async function loadCard() {
 
     stamp.className = "stamp" + (i < stamps ? " filled" : "");
 
-    stamp.textContent = i < stamps ? "☁️" : "☕";
+    stamp.innerHTML = i < stamps ? cloudIcon() : cupIcon();
 
     grid.appendChild(stamp);
   }
 
+  if (stamps === 8) {
+    document.getElementById("reward").classList.add("complete");
+    document.getElementById("rewardTitle").textContent =
+      "Your Next Drink Is On Us!";
+    document.getElementById("rewardText").textContent =
+      "Congratulations! You have earned 1 FREE DRINK.";
+  }
+
   status.style.display = "none";
-  content.style.display = "block";
+  document.getElementById("content").style.display = "block";
 }
 
 loadCard();
 </script>
-
 </body>
 </html>
