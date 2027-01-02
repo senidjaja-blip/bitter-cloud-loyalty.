@@ -4,13 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bitter Cloud - Loyalty Dashboard</title>
+<title>Bitter Cloud - Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -21,690 +19,356 @@ body {
 }
 
 .container {
-  max-width: 650px;
-  margin: 30px auto;
+  max-width: 700px;
+  margin: 25px auto;
 }
 
-h1 {
-  text-align: center;
-  letter-spacing: 2px;
-  margin-bottom: 5px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #927b6d;
-  margin-bottom: 25px;
-}
+h1 { margin-bottom: 5px; }
+.subtitle { color: #927d6d; margin-top: 0; }
 
 .card {
   background: #fffdf9;
-  padding: 22px;
+  padding: 20px;
   border-radius: 16px;
-  margin-bottom: 18px;
+  margin: 18px 0;
   box-shadow: 0 3px 12px #49352c12;
-}
-
-h2 {
-  margin-top: 0;
-  font-size: 20px;
-}
-
-label {
-  display: block;
-  font-size: 14px;
-  margin-top: 12px;
 }
 
 input {
   width: 100%;
   padding: 13px;
-  margin-top: 7px;
-  border: 1px solid #d9cabe;
+  margin: 7px 0 13px;
+  border: 1px solid #ddcfc0;
   border-radius: 9px;
   font-size: 15px;
 }
 
 button {
-  border: none;
-  padding: 12px 16px;
+  border: 0;
   border-radius: 9px;
-  background: #654735;
+  padding: 12px 16px;
+  background: #49352c;
   color: white;
   font-weight: bold;
   cursor: pointer;
+  margin: 4px 2px;
 }
 
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.full {
-  width: 100%;
-  margin-top: 16px;
-}
-
-.secondary {
-  background: #e9ded2;
-  color: #49352c;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
+button.secondary { background: #c9b49c; color: #49352c; }
+button.danger { background: #a65b4b; }
+button:disabled { opacity: .4; cursor: not-allowed; }
 
 .customer {
-  border-top: 1px solid #eadfd5;
-  padding: 16px 0;
-}
-
-.customer-name {
-  font-weight: bold;
-  font-size: 17px;
-}
-
-.phone {
-  color: #927b6d;
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.count {
-  font-size: 13px;
-  color: #927b6d;
-  margin-top: 12px;
-}
-
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
+  border: 1px solid #eadfd2;
+  padding: 15px;
+  border-radius: 12px;
   margin: 12px 0;
 }
 
-.stamp {
-  border: 1px solid #d8c7b8;
-  border-radius: 10px;
-  padding: 12px 3px;
-  text-align: center;
-  color: #9b897b;
-  background: #f8f3ed;
-  font-size: 20px;
-}
-
-.stamp.earned {
-  background: #654735;
-  color: white;
-  border-color: #654735;
-}
-
-.actions {
+.customer-top {
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
-.actions button {
-  flex: 1;
-}
-
-#message {
-  margin: 12px 0;
-  font-size: 14px;
-  white-space: pre-wrap;
-  text-align: center;
-}
-
-.empty {
-  color: #927b6d;
-  text-align: center;
-  padding: 20px 0;
-}
-
-@media (max-width: 420px) {
-  body {
-    padding: 12px;
-  }
-
-  .card {
-    padding: 17px;
-  }
-
-  .topbar {
-    align-items: flex-start;
-  }
-}
+.customer-name { font-weight: bold; font-size: 17px; }
+.muted { color: #927d6d; font-size: 13px; }
+.stamps { font-size: 20px; letter-spacing: 3px; margin: 12px 0; }
+.actions { margin-top: 10px; }
+.hidden { display: none; }
+#message { margin: 12px 0; font-size: 14px; }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <h1>BITTER CLOUD ☁️</h1>
-  <div class="subtitle">A little happiness in every sip.</div>
+  <h1>☁️ Bitter Cloud</h1>
+  <p class="subtitle">Loyalty Program — Admin Dashboard</p>
 
-  <!-- LOGIN -->
-  <section id="loginSection" class="card">
+  <div id="loginSection" class="card">
     <h2>Admin Login</h2>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" placeholder="Email admin" required>
 
-    <label>Email</label>
-    <input
-      id="email"
-      type="email"
-      placeholder="Admin email"
-      autocomplete="username"
-    >
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Password" required>
 
-    <label>Password</label>
-    <input
-      id="password"
-      type="password"
-      placeholder="Password"
-      autocomplete="current-password"
-    >
+      <button type="submit">LOGIN</button>
+    </form>
+  </div>
 
-    <button id="loginButton" class="full" onclick="login()">
-      SIGN IN
-    </button>
-  </section>
+  <div id="dashboard" class="hidden">
 
-  <!-- DASHBOARD -->
-  <main id="dashboard" class="hidden">
-
-    <section class="card">
-      <div class="topbar">
+    <div class="card">
+      <div class="customer-top">
         <div>
-          <h2 style="margin-bottom:5px;">Dashboard</h2>
-          <div class="count">Loyalty Management</div>
+          <strong>Admin Dashboard</strong>
+          <div id="adminEmail" class="muted"></div>
         </div>
-
-        <button class="secondary" onclick="logout()">
-          LOG OUT
-        </button>
+        <button id="logoutBtn" class="secondary">LOGOUT</button>
       </div>
-    </section>
+    </div>
 
-    <!-- ADD CUSTOMER -->
-    <section class="card">
-      <h2>Add Customer</h2>
+    <div class="card">
+      <h2>Tambah Customer</h2>
+      <form id="customerForm">
+        <label>Nama Customer</label>
+        <input id="customerName" type="text" placeholder="Nama customer" required>
 
-      <label>Customer Name</label>
-      <input
-        id="customerName"
-        type="text"
-        placeholder="Enter customer name"
-      >
+        <label>Nomor WhatsApp</label>
+        <input id="customerPhone" type="tel" placeholder="08xxxxxxxxxx" required>
 
-      <label>WhatsApp Number</label>
-      <input
-        id="customerPhone"
-        type="tel"
-        placeholder="08xxxxxxxxxx"
-      >
+        <button type="submit">+ TAMBAH CUSTOMER</button>
+      </form>
+    </div>
 
-      <button id="addButton" class="full" onclick="addCustomer()">
-        + TAMBAH CUSTOMER
-      </button>
-    </section>
-
-    <!-- CUSTOMER LIST -->
-    <section class="card">
-      <h2>Customer List</h2>
-      <div id="customerList">
-        Loading...
+    <div class="card">
+      <div class="customer-top">
+        <h2>Customer List</h2>
+        <button id="refreshBtn" class="secondary">REFRESH</button>
       </div>
-    </section>
+      <div id="customerList">Memuat data customer...</div>
+    </div>
 
-  </main>
+  </div>
 
   <div id="message"></div>
-
 </div>
 
 <script>
+const SUPABASE_URL = "https://whdisivuwosaeachubel.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CYsBvSZ5EX3FoJGgpTqaZg_PUZcL4E0";
 
-// ==================================
-// SUPABASE CONFIGURATION
-// ==================================
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_URL =
-  "https://whdisivuwosaeachubel.supabase.co";
+const loginSection = document.getElementById("loginSection");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const customerList = document.getElementById("customerList");
 
-const SUPABASE_KEY =
-  "sb_publishable_CYsBvSZ5EX3FoJGgpTqaZg_PUZcL4E0";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-
-// ==================================
-// MESSAGE
-// ==================================
-
-function message(text, error = false) {
-  const el = document.getElementById("message");
-
-  el.textContent = text;
-  el.style.color = error ? "#b33b2e" : "#53734c";
+function showMessage(text, isError = false) {
+  message.textContent = text;
+  message.style.color = isError ? "#b33b2e" : "#39734a";
 }
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-// ==================================
-// LOGIN
-// ==================================
+async function checkAdmin() {
+  const { data: { user }, error } = await db.auth.getUser();
 
-async function login() {
-
-  const button = document.getElementById("loginButton");
-
-  const email = document
-    .getElementById("email")
-    .value.trim();
-
-  const password = document
-    .getElementById("password")
-    .value;
-
-  if (!email || !password) {
-    message("Email dan password wajib diisi.", true);
+  if (error || !user) {
+    loginSection.classList.remove("hidden");
+    dashboard.classList.add("hidden");
     return;
   }
 
-  button.disabled = true;
-  message("Signing in...");
+  const { data: admin, error: adminError } = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    await db.auth.signOut();
+    showMessage("Akun ini tidak terdaftar sebagai admin.", true);
+    loginSection.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    return;
+  }
+
+  loginSection.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  document.getElementById("adminEmail").textContent = user.email;
+
+  await loadCustomers();
+}
+
+async function loadCustomers() {
+  customerList.textContent = "Memuat data customer...";
+
+  const { data, error } = await db
+    .from("customer")
+    .select("id, name, phone, stamps, access_token, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    customerList.textContent = "Gagal memuat: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    customerList.textContent = "Belum ada customer.";
+    return;
+  }
+
+  customerList.innerHTML = data.map(customer => {
+    const stamps = Number(customer.stamps);
+    const stampIcons = Array.from({length: 8}, (_, i) =>
+      i < stamps ? "☁️" : "☕"
+    ).join(" ");
+
+    return `
+      <div class="customer">
+        <div class="customer-top">
+          <div>
+            <div class="customer-name">${escapeHTML(customer.name)}</div>
+            <div class="muted">${escapeHTML(customer.phone)}</div>
+          </div>
+          <strong>${stamps}/8 STAMP</strong>
+        </div>
+
+        <div class="stamps">${stampIcons}</div>
+
+        <div class="actions">
+          <button
+            data-action="stamp"
+            data-id="${customer.id}"
+            ${stamps >= 8 ? "disabled" : ""}
+          >+1 STAMP</button>
+
+          <button
+            class="danger"
+            data-action="redeem"
+            data-id="${customer.id}"
+            ${stamps !== 8 ? "disabled" : ""}
+          >REDEEM</button>
+
+          <button
+            class="secondary"
+            data-action="copy"
+            data-token="${customer.access_token}"
+          >COPY LINK</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  showMessage("Sedang login...");
 
   const { error } = await db.auth.signInWithPassword({
     email,
     password
   });
 
-  button.disabled = false;
-
   if (error) {
-    message(error.message, true);
+    showMessage("Login gagal: " + error.message, true);
     return;
   }
 
   await checkAdmin();
-}
+});
 
-
-// ==================================
-// CHECK ADMIN ACCESS
-// ==================================
-
-async function checkAdmin() {
-
-  const {
-    data: { user },
-    error: userError
-  } = await db.auth.getUser();
-
-  if (userError || !user) {
-    showLogin();
-    return;
-  }
-
-  const { data, error } = await db
-    .from("admins")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error || !data) {
-    message(
-      "Akun ini tidak memiliki akses admin.",
-      true
-    );
-
-    await db.auth.signOut();
-    showLogin();
-    return;
-  }
-
-  document
-    .getElementById("loginSection")
-    .classList.add("hidden");
-
-  document
-    .getElementById("dashboard")
-    .classList.remove("hidden");
-
-  await loadCustomers();
-
-  message("Login berhasil!");
-}
-
-
-// ==================================
-// SHOW LOGIN
-// ==================================
-
-function showLogin() {
-
-  document
-    .getElementById("loginSection")
-    .classList.remove("hidden");
-
-  document
-    .getElementById("dashboard")
-    .classList.add("hidden");
-}
-
-
-// ==================================
-// LOGOUT
-// ==================================
-
-async function logout() {
-
+document.getElementById("logoutBtn").addEventListener("click", async () => {
   await db.auth.signOut();
+  showMessage("Berhasil logout.");
+  loginSection.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+});
 
-  showLogin();
+document.getElementById("customerForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  message("Berhasil logout.");
-}
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
 
+  if (!name || !phone) return;
 
-// ==================================
-// ADD CUSTOMER
-// ==================================
+  const { error } = await db.rpc("admin_add_customer", {
+    p_name: name,
+    p_phone: phone
+  });
 
-async function addCustomer() {
+  if (error) {
+    showMessage("Gagal menambah customer: " + error.message, true);
+    return;
+  }
 
-  const name = document
-    .getElementById("customerName")
-    .value.trim();
+  document.getElementById("customerForm").reset();
+  showMessage("Customer berhasil ditambahkan!");
+  await loadCustomers();
+});
 
-  const phone = document
-    .getElementById("customerPhone")
-    .value.trim();
+document.getElementById("refreshBtn").addEventListener("click", loadCustomers);
 
-  const button = document.getElementById("addButton");
+customerList.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
 
-  if (!name || !phone) {
-    message(
-      "Nama dan nomor WhatsApp wajib diisi.",
-      true
-    );
+  const action = button.dataset.action;
+  const customerId = button.dataset.id;
+
+  if (action === "copy") {
+    const link = new URL("customer.html", window.location.href);
+    link.searchParams.set("card", button.dataset.token);
+
+    try {
+      await navigator.clipboard.writeText(link.href);
+      showMessage("Link kartu berhasil disalin!");
+    } catch {
+      showMessage("Gagal menyalin link. Coba buka halaman melalui browser.", true);
+    }
     return;
   }
 
   button.disabled = true;
-  message("Menambahkan customer...");
 
-  const { error } = await db.rpc(
-    "admin_add_customer",
-    {
-      p_name: name,
-      p_phone: phone
-    }
-  );
-
-  button.disabled = false;
-
-  if (error) {
-    message(error.message, true);
-    return;
-  }
-
-  document.getElementById("customerName").value = "";
-  document.getElementById("customerPhone").value = "";
-
-  message("Customer berhasil ditambahkan!");
-
-  await loadCustomers();
-}
-
-
-// ==================================
-// LOAD CUSTOMER LIST
-// ==================================
-
-
-async function loadCustomers() {
-  const list = document.getElementById("customerList");
-  list.textContent = "Loading...";
-
-  const { data: customers, error } = await db
-    .from("customer")
-    .select("id, name, phone, stamps, created_at, access_token")
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (error) {
-    list.textContent = "Error: " + error.message;
-    return;
-  }
-
-  if (!customers || customers.length === 0) {
-    list.textContent = "Belum ada customer.";
-    return;
-  }
-
-  const { data: history, error: historyError } = await db
-    .from("stamp_history")
-    .select("customer_id, action, created_at")
-    .order("created_at", { ascending: false });
-
-  if (historyError) {
-    list.textContent = "History Error: " + historyError.message;
-    return;
-  }
-
-  list.innerHTML = "";
-
-  customers.forEach(customer => {
-    const records = history.filter(
-      item => item.customer_id === customer.id
-    );
-
-    const redeemed = records.filter(
-      item => item.action === "redeemed"
-    );
-
-    const lastRedeem = redeemed.length
-      ? new Date(redeemed[0].created_at).toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        })
-      : "Belum pernah";
-
-    const item = document.createElement("div");
-    item.className = "customer";
-
-    const name = document.createElement("div");
-    name.className = "customer-name";
-    name.textContent = customer.name;
-
-    const phone = document.createElement("div");
-    phone.className = "phone";
-    phone.textContent = customer.phone;
-
-    const count = document.createElement("div");
-    count.className = "count";
-    count.textContent = customer.stamps + " / 8 STAMPS";
-
-    const stamps = document.createElement("div");
-    stamps.className = "stamps";
-
-    for (let i = 0; i < 8; i++) {
-      const stamp = document.createElement("div");
-      stamp.className = "stamp" +
-        (i < customer.stamps ? " earned" : "");
-      stamp.textContent = i < customer.stamps ? "☁️" : "☕";
-      stamps.appendChild(stamp);
-    }
-
-    const redeemInfo = document.createElement("div");
-    redeemInfo.className = "count";
-    redeemInfo.textContent =
-      "Total Redeem: " + redeemed.length +
-      " kali | Last Redeem: " + lastRedeem;
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    const addButton = document.createElement("button");
-    addButton.textContent = "+1 STAMP";
-    addButton.disabled = customer.stamps >= 8;
-    addButton.onclick = () => addStamp(customer.id);
-
-    const redeemButton = document.createElement("button");
-    redeemButton.textContent = "REDEEM";
-    redeemButton.className = "secondary";
-    redeemButton.disabled = customer.stamps !== 8;
-    redeemButton.onclick = () => redeemReward(customer.id);
-
-    const copyButton = document.createElement("button");
-    copyButton.textContent = "COPY LINK";
-    copyButton.className = "secondary";
-
-    copyButton.onclick = async () => {
-      const link =
-        "https://senidjaja-blip.github.io/bitter-cloud-loyalty/customer.html?card=" +
-        encodeURIComponent(customer.access_token);
-
-      try {
-        await navigator.clipboard.writeText(link);
-        message("Link kartu " + customer.name + " berhasil disalin!");
-      } catch (error) {
-        message("Gagal menyalin link. Coba buka website melalui browser HTTPS.", true);
-      }
-    };
-
-    const historyButton = document.createElement("button");
-    historyButton.textContent = "HISTORY";
-    historyButton.className = "secondary";
-
-    const historyContent = document.createElement("div");
-    historyContent.className = "hidden";
-    historyContent.style.marginTop = "12px";
-
-    historyButton.onclick = () => {
-      historyContent.classList.toggle("hidden");
-    };
-
-    if (records.length === 0) {
-      historyContent.textContent = "Belum ada riwayat.";
-    } else {
-      records.forEach(record => {
-        const row = document.createElement("div");
-        row.className = "count";
-
-        const actionText = record.action === "earned"
-          ? "☕ Stamp diperoleh"
-          : record.action === "redeemed"
-            ? "🎁 Free drink diredeem"
-            : record.action;
-
-        row.textContent =
-          actionText + " — " +
-          new Date(record.created_at).toLocaleString("id-ID");
-
-        historyContent.appendChild(row);
-      });
-    }
-
-    actions.append(
-      addButton,
-      redeemButton,
-      copyButton,
-      historyButton
-    );
-
-    item.append(
-      name,
-      phone,
-      count,
-      stamps,
-      redeemInfo,
-      actions,
-      historyContent
-    );
-
-    list.appendChild(item);
-  });
-}
-
-
-
-// ==================================
-// REDEEM REWARD
-// ==================================
-
-async function redeemReward(customerId) {
-
-  if (
-    !confirm(
-      "Tukar 8 stamp dengan 1 free drink?"
-    )
-  ) {
-    return;
-  }
-
-  const { error } = await db.rpc(
-    "admin_redeem_reward",
-    {
+  if (action === "stamp") {
+    const { error } = await db.rpc("admin_add_stamp", {
       p_customer_id: customerId
-    }
-  );
+    });
 
-  if (error) {
-    message(error.message, true);
-    return;
+    if (error) {
+      showMessage("Gagal menambah stamp: " + error.message, true);
+    } else {
+      showMessage("1 stamp berhasil ditambahkan!");
+    }
   }
 
-  message(
-    "Reward berhasil ditukar! Stamp kembali ke 0."
-  );
+  if (action === "redeem") {
+    const confirmed = confirm("Redeem hadiah customer ini? Stamp akan kembali ke 0.");
+
+    if (!confirmed) {
+      button.disabled = false;
+      return;
+    }
+
+    const { error } = await db.rpc("admin_redeem_reward", {
+      p_customer_id: customerId
+    });
+
+    if (error) {
+      showMessage("Gagal redeem: " + error.message, true);
+    } else {
+      showMessage("Hadiah berhasil diredeem!");
+    }
+  }
 
   await loadCustomers();
-}
-
-
-// ==================================
-// INITIAL SESSION CHECK
-// ==================================
-
-(async function init() {
-
-  const {
-    data: { session }
-  } = await db.auth.getSession();
-
-  if (session) {
-    await checkAdmin();
-  }
-
-})();
-
-
-// ==================================
-// AUTH STATE
-// ==================================
-
-db.auth.onAuthStateChange((event) => {
-
-  if (event === "SIGNED_OUT") {
-    showLogin();
-  }
-
 });
 
-</script>
+db.auth.onAuthStateChange(() => {
+  setTimeout(checkAdmin, 0);
+});
 
+checkAdmin();
+</script>
 </body>
 </html>
